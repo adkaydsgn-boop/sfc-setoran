@@ -1,0 +1,44 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin SFC</title>
+<style>
+body{background:#10110F;color:#F1F0E9;font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:20px}
+input,button,select{font:inherit;padding:10px 14px;background:#191A17;color:#F1F0E9;border:1px solid #383A33;cursor:pointer}
+.on{background:#D8FF42;color:#10110F;font-weight:700}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:20px}
+article{border:1px solid #383A33;padding:12px}img{width:100%;aspect-ratio:1;object-fit:contain}a{color:#D8FF42}
+</style></head><body>
+<h1>Admin SFC</h1>
+<form id="login"><input type="password" id="key" placeholder="Sandi admin" required> <button class="on">Masuk</button></form>
+<p id="msg" role="status"></p>
+<select id="tab" hidden><option value="pending">Pending</option><option value="approved">Sudah di-acc</option><option value="rejected">Ditolak</option></select>
+<div id="list"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycby6JZG1qNHDEr7RdGBtqTnx5X4wqiDtNdPtboJKD97MFfOM7DLSJ94eZE0Y3qbzdeai/exec';
+const $ = id => document.getElementById(id);
+let key = '', items = [];
+const call = async body => { const r = await (await fetch(API, {method: 'POST', body: JSON.stringify({...body, key})})).json(); if (!r.ok) throw Error(r.error); return r; };
+const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+function render() {
+  const rows = items.filter(w => w.status === $('tab').value);
+  $('list').replaceChildren(...rows.map(w => {
+    const a = el('article'), img = el('img'), link = el('a', 'Buka gambar'), p = el('p', w.title + ' — ' + w.creator + ' (' + w.category + ')');
+    img.src = w.thumb; img.alt = w.title; link.href = w.url; link.target = '_blank';
+    a.append(img, p, link, el('br'));
+    for (const [status, label] of [['approved', 'Acc'], ['rejected', 'Tolak'], ['pending', 'Pending']]) {
+      const b = el('button', label); if (w.status === status) b.className = 'on';
+      b.onclick = async () => { b.disabled = true; $('msg').textContent = 'Menyimpan…';
+        try { await call({action: 'status', id: w.id, status}); w.status = status; $('msg').textContent = 'Tersimpan.'; render(); }
+        catch (e) { $('msg').textContent = 'Gagal: ' + e.message; b.disabled = false; } };
+      a.append(b, ' ');
+    }
+    return a;
+  }));
+  if (!rows.length) $('list').textContent = 'Kosong.';
+}
+$('login').onsubmit = async e => {
+  e.preventDefault(); key = $('key').value; $('msg').textContent = 'Memuat…';
+  try { items = (await call({action: 'list'})).list; $('msg').textContent = ''; $('login').hidden = true; $('tab').hidden = false; render(); }
+  catch (err) { $('msg').textContent = 'Gagal: ' + err.message; }
+};
+$('tab').onchange = render;
+</script></body></html>
