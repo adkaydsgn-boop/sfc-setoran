@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Different Worlds</title>
+<meta name="claude:search" content="A two-player Truth or Dare conversation card game in Indonesian. Players flip cards from five categories, from playful to deep talk, with special cards and an ending summary. Editorial cream and lavender design.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1F1F24;--card:#F7F1E8;--line:#E6E3EE;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);scroll-behavior:smooth}
+.dark{--bg:#1F1F24;--ink:#F7F1E8;--card:#2b2a33;--line:#44414f}
+body{margin:0;background:#A897D8;color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif}
+section[id]{scroll-margin-top:80px}
+.d{font-family:'Playfair Display',serif;letter-spacing:-.02em}.h{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800}.m{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.hi{background:#F7A83B;color:#1F1F24;border-radius:99px;padding:0 .25em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.btn{border:1px solid var(--line);border-radius:99px;padding:11px 20px;font-weight:600;transition:.2s;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 18px #6E56A333}.btn:disabled{opacity:.4;transform:none}
+.main{background:#6E56A3;color:#fff;border-color:#6E56A3}
+.box{background:var(--card);border:1px solid var(--line);border-radius:28px}
+.in{animation:in .5s ease both}@keyframes in{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.flip{animation:flip .7s ease both}@keyframes flip{from{transform:perspective(900px) rotateY(90deg)}}
+.glow{animation:glow 1s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 12px #8D72C4}to{box-shadow:0 0 46px #F7A83B}}
+.party{animation:party .6s ease}@keyframes party{50%{transform:scale(1.04)}}
+.bit{position:absolute;left:50%;top:50%;width:9px;height:14px;border-radius:3px;animation:bit 1.1s ease-out forwards}@keyframes bit{from{transform:rotate(var(--a))}to{transform:rotate(var(--a)) translateY(-180px) rotate(200deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.react=window.React</script>
+<script src="https://cdn.jsdelivr.net/npm/lucide-react@0.383.0/dist/umd/lucide-react.min.js"></script>
+<script>
+(()=>{
+const {
+  useState,
+  useEffect
+} = React;
+const P = ['STONE', 'KHY'];
+const KL = {
+  truth: 'JUJUR',
+  dare: 'TANTANGAN',
+  both: 'BERDUA'
+};
+const CATS = ['Ice Breaking', 'Get to Know', 'Deep Talk', 'Unspoken', 'Future'];
+const split = s => s.split('|');
+const DB = [{
+  truth: split('Hal paling aneh apa yang diam-diam kamu nikmati?|Momen lucu paling memalukanmu?|Kalau bisa tinggal di dunia fiksi, pilih yang mana?|Hal random apa yang langsung bikin kamu senang?|Kebiasaan makan paling ajaib yang kamu punya?'),
+  dare: split('Tirukan gaya bicara lawan mainmu selama 30 detik.|Buat ekspresi selfie paling kocak.|Gambarkan dirimu dengan tiga kata acak.|Nyanyikan satu lagu dengan suara super dramatis.|Jadi pembawa berita dan laporkan harimu.')
+}, {
+  truth: split('Apa yang sering disalahpahami orang tentangmu?|Kebiasaan kecil apa yang paling menggambarkanmu?|Apa yang kamu harap orang sadari darimu?|Kapan kamu merasa paling jadi diri sendiri?|Apa yang bikin baterai sosialmu penuh lagi?'),
+  dare: split('Gambarkan lawan mainmu dalam lima kata.|Berikan tiga pujian yang tulus.|Ceritakan satu kenangan masa kecil yang berkesan.|Bagikan lagu yang mewakili kepribadianmu.|Tebak makanan favorit lawan mainmu beserta alasannya.')
+}, {
+  truth: split('Pelajaran apa yang hidup ajarkan dengan cara keras?|Lebih takut gagal atau tidak pernah mencoba?|Apa yang kamu harap dipahami dirimu yang dulu?|Apa arti bahagia buatmu?|Menurutmu orang berubah, atau hanya menampakkan dirinya?'),
+  dare: split('Bagikan satu pelajaran hidup yang baru kamu dapat.|Gambarkan versi ideal dirimu lima tahun lagi.|Sampaikan satu hal yang benar-benar kamu kagumi dari lawan mainmu.|Jelaskan satu prinsip yang tidak mau kamu kompromikan.')
+}, {
+  truth: split('Apa yang ingin kamu katakan tapi belum menemukan waktunya?|Gestur kecil apa yang sangat berarti buatmu?|Apa yang sulit kamu jelaskan tentang dirimu?|Apa kesan pertamamu tentang lawan mainmu?|Apa yang membuatmu merasa benar-benar dihargai?'),
+  dare: split('Katakan satu hal jujur yang biasanya kamu simpan.|Sampaikan satu hal yang ingin lawan mainmu pahami tentangmu.|Bagikan kenangan yang jarang kamu ceritakan.|Beri satu apresiasi tulus tanpa dijadikan bercandaan.')
+}, {
+  truth: split('Hidup seperti apa yang ingin kamu bangun?|Mimpi apa yang tidak mau kamu lepaskan?|Seperti apa masa depan yang damai buatmu?|Orang seperti apa yang kamu inginkan di sekitarmu?|Apa yang kamu harap tidak pernah berubah darimu?'),
+  dare: split('Ceritakan hari impianmu lima tahun lagi.|Tulis satu kalimat untuk dirimu di masa depan.|Bagikan satu target yang ingin kamu capai tahun ini.|Gambarkan rumah dan gaya hidup idealmu.')
+}];
+const SPECIAL = {
+  'Wild Card': 'Kalian berdua jawab pertanyaan ini.',
+  'Switch': 'Giliran ditukar! Lawan mainmu yang ambil kartu.',
+  'Double Truth': 'Jawab dua pertanyaan Truth berturut-turut.',
+  'Random Question': 'Pertanyaan dadakan dari kategori mana saja.'
+};
+const QUOTES = ['Mendengarkan juga cara menjawab.', 'Dua dunia tak perlu sama untuk saling mengerti.', 'Pelan-pelan saja, cerita bagus tidak suka diburu.', 'Yang dilewati pun boleh disimpan untuk lain waktu.', 'Ketawa dulu, mikir berat belakangan.', 'Awas, lawan mainmu sedang pura-pura santai.', 'Kenal seseorang itu perjalanan, bukan ujian.'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const used = new Set();
+const MORE_T = split('Apa hal kecil yang akhir-akhir ini bikin kamu bahagia?|Apa kesan pertamamu terhadap orang yang sedang bermain denganmu?|Apa ketakutan yang jarang kamu ceritakan?|Kalau bisa mengulang satu momen, momen apa yang ingin kamu kunjungi lagi?|Apa satu hal yang ingin kamu pelajari tahun depan?|Kalau jadi hewan sehari, kamu pilih apa?|Lagu apa yang diam-diam sering kamu putar ulang?|Barang tak penting apa yang susah kamu buang?|Alasan paling konyol kamu pernah telat?|Kalau hidupmu jadi film, apa judulnya?|Nasihat siapa yang masih kamu ingat sampai sekarang?|Kapan terakhir kali kamu merasa bangga pada dirimu?|Apa yang biasanya menenangkanmu saat pikiran ramai?|Emoji apa yang paling menggambarkanmu, dan kenapa?|Apa arti rumah buatmu?');
+const MORE_D = split('Ceritakan pengalaman paling absurdmu dengan gaya presenter berita.|Ceritakan impianmu dalam waktu 30 detik.|Buat slogan lucu untuk lawan mainmu.|Gambarkan suasana hatimu hari ini dengan tiga kata.|Promosikan benda terdekat seperti sales profesional.|Gambar lawan mainmu dalam 30 detik.|Buat pantun dua baris tentang hari ini.|Ceritakan harimu dengan suara narator dokumenter.|Tirukan suara tiga hewan, lawan main menebak.|Buat judul buku untuk hidupmu dan jelaskan.|Perkenalkan dirimu seperti tokoh utama film laga.|Sebutkan lima hal yang kamu syukuri dalam 20 detik.|Karang cerita tiga kalimat tentang batu yang berkelana.|Rekomendasikan satu lagu dan alasan memilihnya.|Buat nama band untuk kalian berdua.|Jelaskan hobimu seolah ke anak lima tahun.|Ucapkan satu kalimat semangat dengan gaya puitis.|Buat salam rahasia baru, boleh tanpa sentuhan.');
+const BOTH = split('Bergantian sebutkan tiga hal yang ingin dicapai dalam lima tahun.|Buat satu pertanyaan yang belum pernah kalian tanyakan satu sama lain.|Ceritakan satu hal yang kalian syukuri hari ini.|Susun cerita bergantian, satu kalimat per orang.|Ceritakan satu kenangan yang tak akan kalian lupakan.|Temukan satu hal yang sama-sama kalian punya atau rasakan.|Masing-masing sebutkan satu harapan untuk tahun depan.|Pilih satu lagu yang cocok untuk kalian berdua.|Saling berikan satu pujian yang tulus.|Ceritakan hari ideal versi kalian berdua.');
+const baseDefaults = () => [...MORE_T.map((text, i) => ({
+  id: 'mt' + i,
+  kind: 'truth',
+  cat: 0,
+  text
+})), ...MORE_D.map((text, i) => ({
+  id: 'md' + i,
+  kind: 'dare',
+  cat: 0,
+  text
+})), ...DB.flatMap((c, cat) => ['truth', 'dare'].flatMap(kind => c[kind].map((text, i) => ({
+  id: kind + cat + '-' + i,
+  kind,
+  cat,
+  text
+})))), ...BOTH.map((text, i) => ({
+  id: 'both' + i,
+  kind: 'both',
+  cat: -1,
+  text
+}))];
+const loadSaved = () => {
+  try {
+    const d = JSON.parse(localStorage.getItem('tdw-deck'));
+    if (Array.isArray(d)) return d;
+  } catch (e) {}
+  return defaults();
+};
+const NEW_CARDS=[{"id": "n2-truth-0", "kind": "truth", "cat": 0, "text": "Apa hal yang paling kamu sesali, tetapi sudah kamu terima?"}, {"id": "n2-truth-1", "kind": "truth", "cat": 0, "text": "Pernahkah kamu berpura-pura baik-baik saja padahal sebenarnya tidak?"}, {"id": "n2-truth-2", "kind": "truth", "cat": 0, "text": "Apa sisi dirimu yang jarang diketahui orang lain?"}, {"id": "n2-truth-3", "kind": "truth", "cat": 0, "text": "Hal apa yang paling sulit kamu maafkan dari seseorang?"}, {"id": "n2-truth-4", "kind": "truth", "cat": 0, "text": "Apa pencapaian kecil yang diam-diam paling kamu banggakan?"}, {"id": "n2-truth-5", "kind": "truth", "cat": 0, "text": "Pernahkah kamu merasa tertinggal dibandingkan teman-temanmu?"}, {"id": "n2-truth-6", "kind": "truth", "cat": 0, "text": "Apa satu kebiasaan buruk yang ingin kamu ubah?"}, {"id": "n2-truth-7", "kind": "truth", "cat": 0, "text": "Siapa orang yang paling memengaruhi cara pandangmu terhadap kehidupan?"}, {"id": "n2-truth-8", "kind": "truth", "cat": 0, "text": "Apa ketakutan terbesarmu ketika memikirkan masa depan?"}, {"id": "n2-truth-9", "kind": "truth", "cat": 0, "text": "Kapan terakhir kali kamu merasa benar-benar dihargai?"}, {"id": "n2-truth-10", "kind": "truth", "cat": 0, "text": "Apa hal yang ingin kamu katakan kepada seseorang, tetapi belum pernah kamu sampaikan?"}, {"id": "n2-truth-11", "kind": "truth", "cat": 0, "text": "Pernahkah kamu kehilangan seseorang karena kesalahanmu sendiri?"}, {"id": "n2-truth-12", "kind": "truth", "cat": 0, "text": "Apa definisi sukses menurut dirimu saat ini?"}, {"id": "n2-truth-13", "kind": "truth", "cat": 0, "text": "Apa bagian dari masa lalumu yang membentuk dirimu sekarang?"}, {"id": "n2-truth-14", "kind": "truth", "cat": 0, "text": "Apa yang paling kamu butuhkan ketika sedang berada di titik terendah?"}, {"id": "n2-truth-15", "kind": "truth", "cat": 0, "text": "Pernahkah kamu iri terhadap kehidupan orang lain? Mengapa?"}, {"id": "n2-truth-16", "kind": "truth", "cat": 0, "text": "Apa janji kepada diri sendiri yang belum berhasil kamu tepati?"}, {"id": "n2-truth-17", "kind": "truth", "cat": 0, "text": "Apa satu hal yang ingin kamu lakukan sebelum usia 30 tahun?"}, {"id": "n2-truth-18", "kind": "truth", "cat": 0, "text": "Lebih takut gagal atau mengecewakan orang lain? Mengapa?"}, {"id": "n2-truth-19", "kind": "truth", "cat": 0, "text": "Apabila bisa bertemu dirimu lima tahun lalu, apa yang ingin kamu katakan?"}, {"id": "n2-dare-0", "kind": "dare", "cat": 0, "text": "Tirukan gaya bicara salah satu pemain selama 30 detik."}, {"id": "n2-dare-1", "kind": "dare", "cat": 0, "text": "Ceritakan kisah hidupmu dalam waktu maksimal 60 detik."}, {"id": "n2-dare-2", "kind": "dare", "cat": 0, "text": "Nyanyikan lagu yang sedang terlintas di pikiranmu."}, {"id": "n2-dare-3", "kind": "dare", "cat": 0, "text": "Buat pantun spontan untuk pemain di sebelahmu."}, {"id": "n2-dare-4", "kind": "dare", "cat": 0, "text": "Bicara menggunakan bahasa baku selama tiga putaran."}, {"id": "n2-dare-5", "kind": "dare", "cat": 0, "text": "Peragakan ekspresi wajah ketika sedang jatuh cinta."}, {"id": "n2-dare-6", "kind": "dare", "cat": 0, "text": "Promosikan benda terdekat seolah-olah kamu sedang membuat iklan."}, {"id": "n2-dare-7", "kind": "dare", "cat": 0, "text": "Sebutkan lima hal yang kamu syukuri dalam waktu 15 detik."}, {"id": "n2-dare-8", "kind": "dare", "cat": 0, "text": "Buat pose foto paling absurd dan pertahankan selama 10 detik."}, {"id": "n2-dare-9", "kind": "dare", "cat": 0, "text": "Tirukan suara tiga jenis hewan yang berbeda."}, {"id": "n2-dare-10", "kind": "dare", "cat": 0, "text": "Buat cerita pendek menggunakan tiga kata yang dipilih pemain lain."}, {"id": "n2-dare-11", "kind": "dare", "cat": 0, "text": "Ucapkan alfabet dari Z sampai A tanpa melihat contekan."}, {"id": "n2-dare-12", "kind": "dare", "cat": 0, "text": "Berikan pujian tulus kepada setiap pemain."}, {"id": "n2-dare-13", "kind": "dare", "cat": 0, "text": "Lakukan presentasi 30 detik tentang benda yang ada di dekatmu."}, {"id": "n2-dare-14", "kind": "dare", "cat": 0, "text": "Coba tertawa tanpa mengeluarkan suara selama 15 detik."}, {"id": "n2-dare-15", "kind": "dare", "cat": 0, "text": "Sebutkan sepuluh nama makanan dalam waktu 20 detik."}, {"id": "n2-dare-16", "kind": "dare", "cat": 0, "text": "Buat slogan hidup spontan yang terdengar seperti motivator."}, {"id": "n2-dare-17", "kind": "dare", "cat": 0, "text": "Bicara tanpa menggunakan kata 'aku' selama dua putaran."}, {"id": "n2-dare-18", "kind": "dare", "cat": 0, "text": "Peragakan adegan film favoritmu dan biarkan pemain lain menebak."}, {"id": "n2-dare-19", "kind": "dare", "cat": 0, "text": "Buat satu kalimat motivasi yang belum pernah kamu dengar sebelumnya."}, {"id": "n2-both-0", "kind": "both", "cat": -1, "text": "Tatap mata satu sama lain selama 20 detik tanpa tertawa."}, {"id": "n2-both-1", "kind": "both", "cat": -1, "text": "Sebutkan kesan positif pertama kalian terhadap satu sama lain."}, {"id": "n2-both-2", "kind": "both", "cat": -1, "text": "Ceritakan satu pengalaman paling berkesan yang pernah kalian alami bersama."}, {"id": "n2-both-3", "kind": "both", "cat": -1, "text": "Saling menyebutkan satu kelebihan yang kalian lihat dari satu sama lain."}, {"id": "n2-both-4", "kind": "both", "cat": -1, "text": "Buat nama tim berdasarkan kepribadian kalian berdua."}, {"id": "n2-both-5", "kind": "both", "cat": -1, "text": "Tebak makanan favorit satu sama lain. Apakah jawaban kalian benar?"}, {"id": "n2-both-6", "kind": "both", "cat": -1, "text": "Sebutkan satu hal yang ingin kalian coba lakukan bersama."}, {"id": "n2-both-7", "kind": "both", "cat": -1, "text": "Coba tebak apa yang sedang dipikirkan pasangan bermainmu."}, {"id": "n2-both-8", "kind": "both", "cat": -1, "text": "Buat cerita spontan secara bergantian, masing-masing satu kalimat."}, {"id": "n2-both-9", "kind": "both", "cat": -1, "text": "Sebutkan satu hal yang menurut kalian sama dari kepribadian masing-masing."}, {"id": "n2-both-10", "kind": "both", "cat": -1, "text": "Tentukan siapa di antara kalian yang paling mungkin menjadi orang sukses lebih dahulu. Jelaskan alasannya."}, {"id": "n2-both-11", "kind": "both", "cat": -1, "text": "Buat jabat tangan rahasia yang hanya kalian berdua ketahui."}, {"id": "n2-both-12", "kind": "both", "cat": -1, "text": "Bergantian ceritakan satu impian yang ingin kalian wujudkan."}, {"id": "n2-both-13", "kind": "both", "cat": -1, "text": "Tebak kebiasaan buruk satu sama lain."}, {"id": "n2-both-14", "kind": "both", "cat": -1, "text": "Pilih satu lagu yang menurutmu paling menggambarkan pasangan bermainmu."}, {"id": "n2-both-15", "kind": "both", "cat": -1, "text": "Buat satu pertanyaan yang selama ini ingin kalian tanyakan satu sama lain."}, {"id": "n2-both-16", "kind": "both", "cat": -1, "text": "Bergantian ceritakan pengalaman paling memalukan yang masih bisa kalian tertawakan."}, {"id": "n2-both-17", "kind": "both", "cat": -1, "text": "Bayangkan kalian harus melakukan perjalanan tanpa internet selama tiga hari. Apa yang akan kalian lakukan?"}, {"id": "n2-both-18", "kind": "both", "cat": -1, "text": "Sebutkan satu hal yang ingin kalian pelajari bersama."}, {"id": "n2-both-19", "kind": "both", "cat": -1, "text": "Berikan satu pesan singkat yang menurutmu perlu didengar pasangan bermainmu hari ini."}];
+const defaults=()=>[...baseDefaults(),...NEW_CARDS.map(c=>({...c}))];
+const load=()=>{
+  let d=loadSaved();
+  try{
+    if(!localStorage.getItem('tdw-added-60')){
+      if(localStorage.getItem('tdw-deck')){
+        const have=new Set(d.map(c=>c.text.trim().toLowerCase()));
+        d=[...d,...NEW_CARDS.filter(c=>!have.has(c.text.toLowerCase()))];
+        localStorage.setItem('tdw-deck',JSON.stringify(d));
+      }
+      localStorage.setItem('tdw-added-60','1');
+    }
+  }catch(e){}
+  return d;
+};
+function draw(deck, cat, kind, avoid) {
+  let pool = deck.filter(c => c.kind === kind);
+  if (!pool.length) pool = deck.filter(c => c.kind === kind);
+  if (!pool.length) return null;
+  let left = pool.filter(c => !used.has(c.id));
+  if (!left.length) {
+    pool.forEach(c => used.delete(c.id));
+    left = pool.filter(c => c.id !== avoid);
+    if (!left.length) left = pool;
+  }
+  const c = pick(left);
+  used.add(c.id);
+  return {
+    ...c
+  };
+}
+function Editor({
+  deck,
+  onSave,
+  onBack
+}) {
+  const [draft, setDraft] = useState(deck);
+  const [tab, setTab] = useState('truth');
+  const [text, setText] = useState('');
+  const [cat, setCat] = useState(0);
+  const [msg, setMsg] = useState('');
+  const [ask, setAsk] = useState(null);
+  const [dirty, setDirty] = useState(false);
+  const change = d => {
+    setDraft(d);
+    setDirty(true);
+    setMsg('Ada perubahan yang belum disimpan.');
+  };
+  const box = 'w-full rounded-2xl p-3 border border-current/30 bg-transparent';
+  const add = () => {
+    if (!text.trim()) return setMsg('Tulis isi kartunya dulu.');
+    change([{
+      id: 'c' + Date.now() + Math.random(),
+      kind: tab,
+      cat: tab === 'both' ? -1 : cat,
+      text: text.trim()
+    }, ...draft]);
+    setText('');
+  };
+  const save = () => {
+    if (draft.some(c => !c.text.trim())) return setMsg('Masih ada kartu kosong. Isi atau hapus dulu.');
+    const d = draft;
+    const ok = onSave(d);
+    setDraft(d);
+    setDirty(false);
+    setMsg(ok ? 'Tersimpan. Kartu langsung berlaku.' : 'Berlaku untuk sesi ini saja, penyimpanan browser gagal.');
+  };
+  const list = draft.filter(c => c.kind === tab);
+  const catSelect = (v, on) => /*#__PURE__*/React.createElement("select", {
+    className: box + ' !w-auto bg-[var(--card)]',
+    value: v,
+    onChange: e => on(+e.target.value),
+    "aria-label": "Kategori"
+  }, CATS.map((c, i) => /*#__PURE__*/React.createElement("option", {
+    key: c,
+    value: i
+  }, c)));
+  return /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("h2", {
+    className: "d text-4xl mb-4"
+  }, "ATUR KARTU"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-3 gap-2 mb-4"
+  }, ['truth', 'dare', 'both'].map(k => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    onClick: () => setTab(k),
+    className: 'btn !px-1 text-sm ' + (tab === k ? 'bg-[#C9BCEB] text-[#191919]' : '')
+  }, KL[k], " (", draft.filter(c => c.kind === k).length, ")"))), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-3xl p-4 shadow-lg space-y-2",
+    style: {
+      background: 'var(--card)'
+    }
+  }, /*#__PURE__*/React.createElement("textarea", {
+    className: box,
+    rows: 2,
+    value: text,
+    onChange: e => setText(e.target.value),
+    placeholder: tab === 'both' ? 'Kartu untuk STONE dan KHY bersama' : 'Isi kartu baru'
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-2 justify-between"
+  }, /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("button", {
+    className: "btn",
+    onClick: add
+  }, "Tambah Kartu"))), /*#__PURE__*/React.createElement("ul", {
+    className: "space-y-3 my-4"
+  }, list.map(c => /*#__PURE__*/React.createElement("li", {
+    key: c.id,
+    className: "rounded-3xl p-3 border border-current/20"
+  }, /*#__PURE__*/React.createElement("textarea", {
+    className: box,
+    rows: 2,
+    value: c.text,
+    "aria-label": "Edit kartu",
+    onChange: e => change(draft.map(x => x.id === c.id ? {
+      ...x,
+      text: e.target.value
+    } : x))
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "flex justify-between mt-2"
+  }, /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("button", {
+    className: "btn !py-2 text-sm",
+    onClick: () => setAsk({
+      q: 'Hapus kartu ini?',
+      yes: () => change(draft.filter(x => x.id !== c.id))
+    })
+  }, "Hapus"))))), /*#__PURE__*/React.createElement("div", {
+    className: "sticky bottom-0 py-3 space-y-2",
+    style: {
+      background: 'var(--bg)'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-center",
+    "aria-live": "polite"
+  }, msg), /*#__PURE__*/React.createElement("button", {
+    className: "btn w-full bg-[#F3D98B] text-[#191919]",
+    onClick: save
+  }, "Simpan Perubahan"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn text-sm",
+    onClick: () => setAsk({
+      q: 'Kembalikan deck bawaan? Semua kartu buatanmu akan hilang.',
+      yes: () => {
+        const d = defaults();
+        setDraft(d);
+        setDirty(false);
+        setMsg(onSave(d) ? 'Deck bawaan dipulihkan.' : 'Dipulihkan untuk sesi ini saja.');
+      }
+    })
+  }, "Pulihkan Kartu Bawaan"), /*#__PURE__*/React.createElement("button", {
+    className: "btn text-sm",
+    onClick: () => dirty ? setAsk({
+      q: 'Keluar tanpa menyimpan perubahan?',
+      yes: onBack
+    }) : onBack()
+  }, "Kembali"))), ask && /*#__PURE__*/React.createElement("div", {
+    className: "fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    role: "dialog",
+    className: "rounded-3xl p-6 max-w-xs text-center",
+    style: {
+      background: 'var(--card)'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "d text-2xl mb-4"
+  }, ask.q), /*#__PURE__*/React.createElement("div", {
+    className: "flex gap-3 justify-center"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn",
+    onClick: () => setAsk(null)
+  }, "Batal"), /*#__PURE__*/React.createElement("button", {
+    className: "btn bg-[#E99A8B] text-[#191919]",
+    onClick: () => {
+      ask.yes();
+      setAsk(null);
+    }
+  }, "Ya")))));
+}
+const pt = (a, r) => [150 + r * Math.sin(a * Math.PI / 180), 150 - r * Math.cos(a * Math.PI / 180)];
+const COL = ['#C9BCEB', '#E99A8B', '#AE9BE0', '#F2B3AD', '#D8CEF5', '#DC7F78', '#9F8AD6', '#EFA5B6'];
+function Wheel({
+  rot,
+  gRef,
+  pRef,
+  spinning,
+  won,
+  labels,
+  colors
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: 'relative mx-auto w-full max-w-[340px] aspect-square rounded-full ' + (spinning ? 'glow' : '') + (won ? ' party' : '')
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 300 300",
+    className: "w-full h-full drop-shadow-xl",
+    role: "img",
+    "aria-label": `Roda undian ${labels[0]} dan ${labels[1]}`
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: "149",
+    fill: "#191919"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: "143",
+    fill: "#F3D98B"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: "140",
+    fill: "#F7F1E8"
+  }), Array.from({
+    length: 48
+  }, (_, i) => {
+    const [a, b] = pt(i * 7.5, 139),
+      [c, d] = pt(i * 7.5, i % 6 ? 134 : 131);
+    return /*#__PURE__*/React.createElement("line", {
+      key: i,
+      x1: a,
+      y1: b,
+      x2: c,
+      y2: d,
+      stroke: "#191919",
+      strokeWidth: i % 6 ? .8 : 2
+    });
+  }), /*#__PURE__*/React.createElement("g", {
+    ref: gRef,
+    style: {
+      transformOrigin: '150px 150px',
+      transform: `rotate(${rot}deg)`
+    }
+  }, colors.map((col, i) => {
+    const [a, b] = pt(i * 45, 128),
+      [c, d] = pt(i * 45 + 45, 128);
+    return /*#__PURE__*/React.createElement("g", {
+      key: i
+    }, /*#__PURE__*/React.createElement("path", {
+      d: `M150 150L${a} ${b}A128 128 0 0 1 ${c} ${d}Z`,
+      fill: col,
+      stroke: "#F5F0E8",
+      strokeWidth: "2.5"
+    }), /*#__PURE__*/React.createElement("g", {
+      transform: `rotate(${i * 45 + 22.5} 150 150)`,
+      fill: "#191919",
+      textAnchor: "middle"
+    }, /*#__PURE__*/React.createElement("text", {
+      x: "150",
+      y: labels[i % 2].length > 6 ? "47" : "52",
+      className: "h",
+      fontSize: labels[i % 2].length > 6 ? "11" : "15"
+    }, labels[i % 2]), /*#__PURE__*/React.createElement("text", {
+      x: "150",
+      y: "72",
+      fontSize: "10"
+    }, "\u2726")));
+  })), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: "128",
+    fill: "none",
+    stroke: "#191919",
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: "36",
+    fill: "#191919"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "150",
+    r: "30",
+    fill: "none",
+    stroke: "#F3D98B"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "143",
+    cy: "150",
+    r: "14",
+    fill: "none",
+    stroke: "#C9BCEB",
+    strokeWidth: "2.5"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "157",
+    cy: "150",
+    r: "14",
+    fill: "none",
+    stroke: "#E99A8B",
+    strokeWidth: "2.5"
+  }), /*#__PURE__*/React.createElement("g", {
+    ref: pRef,
+    style: {
+      transformOrigin: '150px 8px'
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M136 4H164L150 40Z",
+    fill: "#191919",
+    stroke: "#F3D98B",
+    strokeWidth: "2.5"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "150",
+    cy: "12",
+    r: "4",
+    fill: "#F3D98B"
+  }))), won && Array.from({
+    length: 14
+  }, (_, i) => /*#__PURE__*/React.createElement("i", {
+    key: i,
+    className: "bit",
+    style: {
+      ['--a']: i * 26 + 'deg',
+      background: COL[i % 8]
+    }
+  })));
+}
+const Icon = ({
+  n
+}) => {
+  const C = window.LucideReact?.[n];
+  return C ? /*#__PURE__*/React.createElement(C, {
+    size: 18
+  }) : null;
+};
+let ctx;
+const beep = (f, len = .2) => {
+  try {
+    ctx = ctx || new AudioContext();
+    const o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.frequency.value = f;
+    g.gain.setValueAtTime(.08, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + len);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + len);
+  } catch (e) {}
+};
+const GOAL = 20;
+const TC = ['#C9BCEB', '#F7A83B', '#8D72C4', '#E99A91', '#D8CEF5', '#FFC46B', '#A993DA', '#F2B3AD'];
+function App() {
+  const [deck, setDeck] = useState(load);
+  const [stage, setStage] = useState('who');
+  const [turn, setTurn] = useState(0);
+  const [card, setCard] = useState(null);
+  const [res, setRes] = useState(null);
+  const [rot, setRot] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [skips, setSkips] = useState([2, 2]);
+  const [log, setLog] = useState([]);
+  const [sound, setSound] = useState(false);
+  const [dark, setDark] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [editor, setEditor] = useState(false);
+  const [note, setNote] = useState('');
+  const gRef = React.useRef(null),
+    pRef = React.useRef(null),
+    busy = React.useRef(false),
+    soundRef = React.useRef(false);
+  soundRef.current = sound;
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+  }, [dark]);
+  const named = t => t.replace(/lawan mainmu|pemain lain/gi, P[1 - turn]).replace(/orang yang sedang bermain denganmu/gi, P[1 - turn]);
+  const go = id => {
+    setMenu(false);
+    document.getElementById(id)?.scrollIntoView();
+  };
+  const saveDeck = d => {
+    setDeck(d);
+    used.clear();
+    if (card) {
+      setCard(null);
+      setRes(null);
+      setStage('type');
+    }
+    try {
+      localStorage.setItem('tdw-deck', JSON.stringify(d));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  const spin = () => {
+    if (busy.current) return;
+    busy.current = true;
+    const w = Math.random() < .5 ? 0 : 1,
+      seg = 2 * Math.floor(Math.random() * 4) + w,
+      angle = seg * 45 + 7 + Math.random() * 31;
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const from = rot,
+      dist = 360 * (calm ? 1 : 10) + (360 - angle - from % 360 + 720) % 360,
+      A = .12,
+      B = .35,
+      total = A / 2 + (B - A) + (1 - B) / 3;
+    let t0 = 0,
+      last = Math.floor(from / 45),
+      kick = 0;
+    setRes(null);
+    setNote('');
+    setSpinning(true);
+    const frame = t => {
+      t0 = t0 || t;
+      const p = Math.min(1, (t - t0) / (calm ? 600 : 9000));
+      const area = p < A ? p * p / (2 * A) : p < B ? A / 2 + p - A : A / 2 + B - A + (1 - B) / 3 * (1 - Math.pow((1 - p) / (1 - B), 3));
+      const r = from + dist * area / total + (p > .9 ? Math.sin((p - .9) * 20 * Math.PI) * (1 - p) * 20 : 0),
+        n = Math.floor(r / 45);
+      if (n !== last) {
+        last = n;
+        kick = t;
+        soundRef.current && beep(1200, .04);
+      }
+      if (gRef.current) gRef.current.style.transform = `rotate(${r}deg)`;
+      if (pRef.current) pRef.current.style.transform = `rotate(${-16 * Math.max(0, 1 - (t - kick) / 110)}deg)`;
+      if (p < 1) return requestAnimationFrame(frame);
+      busy.current = false;
+      setRot(from + dist);
+      setRes(w);
+      if (stage === 'who') setTurn(w);
+      setSpinning(false);
+      pRef.current?.animate?.([{
+        transform: 'rotate(-18deg)'
+      }, {
+        transform: 'rotate(10deg)'
+      }, {
+        transform: 'rotate(0)'
+      }], {
+        duration: 450
+      });
+      soundRef.current && beep(880, .4);
+    };
+    requestAnimationFrame(frame);
+  };
+  const open = (kind, avoid) => {
+    const c = draw(deck, 0, kind, avoid);
+    if (!c) return setNote('Belum ada kartu di jenis ini. Tambahkan di Atur Kartu.');
+    setNote('');
+    setCard(c);
+    setStage('card');
+    sound && beep(660);
+  };
+  const finish = done => {
+    setLog([...log, {
+      who: card.kind === 'both' ? 'STONE & KHY' : P[turn],
+      text: named(card.text),
+      status: done ? 'Selesai' : 'Dilewati'
+    }]);
+    if (!done) setSkips(skips.map((n, i) => i === turn ? n - 1 : n));
+    setTurn(1 - turn);
+    setCard(null);
+    setRes(null);
+    setStage('type');
+  };
+  const swap = () => {
+    if (!skips[turn]) return;
+    setSkips(skips.map((n, i) => i === turn ? n - 1 : n));
+    open(card.kind, card.id);
+  };
+  const reset = () => {
+    used.clear();
+    setLog([]);
+    setSkips([2, 2]);
+    setCard(null);
+    setRes(null);
+    setStage('who');
+    setNote('');
+    go('game');
+  };
+  const emblem = /*#__PURE__*/React.createElement("svg", {
+    width: "34",
+    height: "22",
+    viewBox: "0 0 34 22",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "12",
+    cy: "11",
+    r: "9",
+    fill: "none",
+    stroke: "#8D72C4",
+    strokeWidth: "3"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "22",
+    cy: "11",
+    r: "9",
+    fill: "none",
+    stroke: "#F7A83B",
+    strokeWidth: "3"
+  }));
+  const link = (t, id) => /*#__PURE__*/React.createElement("button", {
+    className: "font-semibold text-sm p-2",
+    onClick: () => go(id)
+  }, t);
+  const tools = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    className: "btn !py-2 text-sm",
+    onClick: () => {
+      setEditor(true);
+      setMenu(false);
+    },
+    disabled: spinning
+  }, "Atur Kartu"), /*#__PURE__*/React.createElement("button", {
+    className: "btn !p-2",
+    "aria-label": "Suara",
+    "aria-pressed": sound,
+    onClick: () => setSound(!sound)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: sound ? 'Volume2' : 'VolumeX'
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "btn !p-2",
+    "aria-label": "Tema terang atau gelap",
+    onClick: () => setDark(!dark)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: dark ? 'Sun' : 'Moon'
+  })));
+  const about = [['JUJUR', 'Sedikit kejujuran sangat berarti.', 'Pertanyaan yang membuka pikiran, kenangan, dan sudut pandang.'], ['TANTANGAN', 'Keluar sebentar dari zona nyaman.', 'Tantangan kecil, momen tak terduga, dan banyak tawa.'], ['BERDUA', 'Ada hal yang lebih seru berdua.', 'Tantangan khusus untuk kedua pemain.']];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "max-w-5xl mx-auto sm:my-6 sm:rounded-[36px] p-4 sm:p-8",
+    style: {
+      background: 'var(--bg)'
+    }
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "sticky z-30 py-3",
+    style: {
+      top: 'env(safe-area-inset-top,0px)',
+      background: 'var(--bg)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center justify-between gap-2"
+  }, /*#__PURE__*/React.createElement("nav", {
+    className: "hidden lg:flex flex-1"
+  }, link('Beranda', 'home'), link('Permainan', 'game'), link('Tentang', 'about')), /*#__PURE__*/React.createElement("button", {
+    className: "flex items-center gap-2 h text-xs",
+    onClick: () => go('home')
+  }, emblem, "TWO DIFFERENT WORLDS"), /*#__PURE__*/React.createElement("div", {
+    className: "hidden lg:flex flex-1 justify-end gap-2"
+  }, tools), /*#__PURE__*/React.createElement("button", {
+    className: "btn !p-2 lg:hidden",
+    "aria-label": "Menu",
+    "aria-expanded": menu,
+    onClick: () => setMenu(!menu)
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: menu ? 'X' : 'Menu'
+  }))), menu && /*#__PURE__*/React.createElement("div", {
+    className: "lg:hidden box p-3 mt-2 flex flex-wrap justify-center gap-2"
+  }, link('Beranda', 'home'), link('Permainan', 'game'), link('Tentang', 'about'), tools)), /*#__PURE__*/React.createElement("section", {
+    id: "home",
+    className: "text-center py-12 relative"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex justify-end gap-2 mb-6"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "btn m"
+  }, "STONE \xD7 KHY"), /*#__PURE__*/React.createElement("span", {
+    className: "btn m"
+  }, "Edisi Spesial")), /*#__PURE__*/React.createElement("h1", {
+    className: "d text-4xl sm:text-7xl leading-tight"
+  }, "Temukan ", /*#__PURE__*/React.createElement("span", {
+    className: "hi"
+  }, "Sisi Lain"), " Satu Sama Lain \u2726"), /*#__PURE__*/React.createElement("svg", {
+    className: "mx-auto my-3",
+    width: "160",
+    height: "30",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M5 8Q80 36 150 8M138 7l13 0-4 12",
+    fill: "none",
+    stroke: "#8D72C4",
+    strokeWidth: "2.5"
+  })), /*#__PURE__*/React.createElement("p", {
+    className: "max-w-md mx-auto opacity-75"
+  }, "Tidak semua obrolan butuh alasan. Kadang, cukup sebuah permainan kecil."), /*#__PURE__*/React.createElement("p", {
+    className: "d italic mt-3"
+  }, "Permainan kecil antara STONE & KHY. Dua dunia berbeda, satu permainan."), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap justify-between items-center gap-5 mt-10"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex gap-5 text-left"
+  }, [['2', 'Pemain'], ['2', 'Pilihan'], ['∞', 'Obrolan']].map(([a, b]) => /*#__PURE__*/React.createElement("div", {
+    key: b
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "h text-2xl"
+  }, a), /*#__PURE__*/React.createElement("div", {
+    className: "m opacity-60"
+  }, b)))), /*#__PURE__*/React.createElement("button", {
+    className: "flex items-center gap-3 font-semibold mx-auto sm:mx-0",
+    onClick: () => go('game')
+  }, "Mulai Main", /*#__PURE__*/React.createElement("span", {
+    className: "btn !p-4 text-[#1F1F24]",
+    style: {
+      background: '#F7A83B'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "ArrowUpRight"
+  }))))), /*#__PURE__*/React.createElement("section", {
+    id: "game",
+    className: "box px-4 py-10 text-center"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "d text-4xl"
+  }, stage === 'who' ? 'Siapa yang Duluan?' : stage === 'type' ? 'Pilih Nasibmu' : `Giliran ${P[turn]}`), /*#__PURE__*/React.createElement("p", {
+    className: "opacity-70 mt-2 mb-5"
+  }, stage === 'who' ? "Biar takdir yang menentukan." : `Giliran ${P[turn]} · sisa jatah lewati ${skips[turn]}`), stage !== 'card' ? /*#__PURE__*/React.createElement("div", {
+    key: stage
+  }, /*#__PURE__*/React.createElement(Wheel, {
+    rot: rot,
+    gRef: gRef,
+    pRef: pRef,
+    spinning: spinning,
+    won: res !== null,
+    labels: stage === 'who' ? P : ['JUJUR', 'TANTANGAN'],
+    colors: stage === 'who' ? COL : TC
+  }), /*#__PURE__*/React.createElement("div", {
+    "aria-live": "polite",
+    className: "min-h-[96px] my-4"
+  }, res !== null && /*#__PURE__*/React.createElement("div", {
+    className: "in inline-block rounded-3xl px-10 py-3 text-white",
+    style: {
+      background: '#6E56A3'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "m"
+  }, stage === 'who' ? 'Yang Terpilih' : 'Nasibmu'), /*#__PURE__*/React.createElement("div", {
+    className: "d text-4xl"
+  }, stage === 'who' ? P[res] : ['JUJUR', 'TANTANGAN'][res]))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap justify-center gap-3"
+  }, (stage === 'who' ? res === null : res === null) && /*#__PURE__*/React.createElement("button", {
+    className: "btn main",
+    disabled: spinning,
+    onClick: spin
+  }, stage === 'who' ? 'PUTAR RODA' : 'PUTAR LAGI'), res !== null && /*#__PURE__*/React.createElement("button", {
+    className: "btn main",
+    onClick: () => {
+      if (stage === 'who') {
+        setStage('type');
+        setRes(null);
+      } else open(res ? 'dare' : 'truth');
+    }
+  }, stage === 'who' ? 'Lanjut' : 'Buka kartu'), stage === 'type' && res === null && /*#__PURE__*/React.createElement("button", {
+    className: "btn",
+    disabled: spinning,
+    onClick: () => open('both')
+  }, "Ambil kartu Berdua"))) : card && /*#__PURE__*/React.createElement("div", {
+    className: "max-w-md mx-auto"
+  }, /*#__PURE__*/React.createElement("div", {
+    key: card.id,
+    className: 'flip rounded-[32px] p-8 min-h-[280px] flex flex-col justify-between shadow-xl ' + (card.kind === 'dare' ? 'border-4 border-dashed border-[#1F1F24]' : ''),
+    style: {
+      background: card.kind === 'truth' ? '#C9BCEB' : card.kind === 'dare' ? '#F7A83B' : '#E99A91',
+      color: '#1F1F24'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "m"
+  }, "\u2726 ", KL[card.kind], " \u2726"), /*#__PURE__*/React.createElement("p", {
+    className: "d text-3xl my-5"
+  }, named(card.text)), /*#__PURE__*/React.createElement("span", {
+    className: "text-sm"
+  }, "Santai, tidak ada paksaan.")), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-3 gap-2 mt-4"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn !px-2 text-sm",
+    disabled: !skips[turn],
+    onClick: swap
+  }, "GANTI KARTU"), /*#__PURE__*/React.createElement("button", {
+    className: "btn main",
+    onClick: () => finish(true)
+  }, "SELESAI"), /*#__PURE__*/React.createElement("button", {
+    className: "btn",
+    disabled: !skips[turn],
+    onClick: () => finish(false)
+  }, "LEWATI")), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs opacity-60 mt-2"
+  }, "Ganti kartu dan lewati memakai jatah lewati.")), /*#__PURE__*/React.createElement("p", {
+    "aria-live": "polite",
+    className: "mt-3 text-sm"
+  }, note), log.length > 0 && /*#__PURE__*/React.createElement("details", {
+    className: "text-left max-w-md mx-auto mt-4"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "m cursor-pointer text-center p-2"
+  }, "Riwayat permainan (", log.length, ")"), log.map((l, i) => /*#__PURE__*/React.createElement("p", {
+    key: i,
+    className: "box p-3 mt-2 text-sm"
+  }, /*#__PURE__*/React.createElement("b", null, l.who), " \xB7 ", l.status, /*#__PURE__*/React.createElement("br", null), l.text)).reverse())), /*#__PURE__*/React.createElement("section", {
+    id: "about",
+    className: "py-14 text-center"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "d text-4xl mb-8"
+  }, "Isi Permainan Kecil Kita"), /*#__PURE__*/React.createElement("div", {
+    className: "grid md:grid-cols-3 gap-4 text-left"
+  }, about.map(([t, sub, desc], i) => /*#__PURE__*/React.createElement("article", {
+    key: t,
+    className: "box p-5 transition hover:-translate-y-2",
+    style: i === 1 ? {
+      background: '#6E56A3',
+      color: '#fff'
+    } : {}
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "h-32 rounded-3xl flex items-center justify-center text-5xl text-[#1F1F24]",
+    style: {
+      background: ['#C9BCEB', '#F7A83B', '#E99A91'][i]
+    }
+  }, ['✦ ?', '✦ !', '◯◯'][i]), /*#__PURE__*/React.createElement("h3", {
+    className: "h text-xl mt-4"
+  }, t), /*#__PURE__*/React.createElement("p", {
+    className: "d italic my-2"
+  }, sub), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm opacity-75"
+  }, desc), /*#__PURE__*/React.createElement("button", {
+    className: "btn !p-3 mt-3",
+    "aria-label": 'Mainkan ' + t,
+    onClick: () => go('game')
+  }, /*#__PURE__*/React.createElement(Icon, {
+    n: "ArrowUpRight"
+  })))))), /*#__PURE__*/React.createElement("section", {
+    className: "box text-center px-5 py-12"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "m"
+  }, "- Two Different Worlds -"), /*#__PURE__*/React.createElement("h2", {
+    className: "d text-3xl sm:text-5xl my-5 leading-snug"
+  }, "Sudut Pandang Berbeda, ", /*#__PURE__*/React.createElement("span", {
+    className: "hi"
+  }, "Obrolan Tak Terduga"), ", Momen Tak Terlupakan."), /*#__PURE__*/React.createElement("p", {
+    className: "max-w-md mx-auto opacity-75 mb-6"
+  }, "Kadang permainan paling sederhana melahirkan obrolan paling menarik. Santai saja, nikmati momennya, dan temukan hal baru."), /*#__PURE__*/React.createElement("button", {
+    className: "btn main",
+    disabled: spinning,
+    onClick: reset
+  }, "Main Lagi")), /*#__PURE__*/React.createElement("footer", {
+    className: "box mt-4 p-5 flex flex-wrap justify-between gap-3 text-sm"
+  }, /*#__PURE__*/React.createElement("b", null, "TWO DIFFERENT WORLDS"), /*#__PURE__*/React.createElement("span", null, "Dibuat untuk STONE \xD7 KHY"), /*#__PURE__*/React.createElement("span", null, "Setiap pertanyaan memulai cerita. \u2726")), editor && /*#__PURE__*/React.createElement("div", {
+    className: "fixed inset-0 z-40 bg-black/50 flex justify-end"
+  }, /*#__PURE__*/React.createElement("div", {
+    role: "dialog",
+    "aria-label": "Atur Kartu",
+    className: "w-full max-w-md h-full overflow-y-auto p-5",
+    style: {
+      background: 'var(--bg)'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "h"
+  }, "Make Your Own Rules"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm opacity-70 mb-3"
+  }, "Every game has its own story. Create yours."), /*#__PURE__*/React.createElement(Editor, {
+    deck: deck,
+    onSave: saveDeck,
+    onBack: () => setEditor(false)
+  }))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render( /*#__PURE__*/React.createElement(App, null));
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Montserrat:wght@300;400;600;800&family=Space+Grotesk:wght@300;400;700&family=DM+Sans:wght@300;400;700&family=Bebas+Neue&family=Lobster&family=Caveat:wght@400;700&family=Cormorant+Garamond:wght@300;400;700&family=JetBrains+Mono:wght@300;400;800&display=swap" rel="stylesheet">
+<style>#ed select{border:1px solid #ccc;border-radius:10px;padding:6px;max-width:60%}#ed,#edb{position:fixed;z-index:60;font:13px 'Plus Jakarta Sans',sans-serif;color:#1F1F24}#edb{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#F7A83B;border:0;border-radius:99px;padding:12px 16px;font-weight:800;box-shadow:0 6px 20px #0004}#ed{display:none;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;max-height:42vh;overflow:auto;background:#fff;border-radius:20px;padding:14px;box-shadow:0 10px 40px #0005}#ed label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}#ed input[type=text]{width:100%;border:1px solid #ccc;border-radius:10px;padding:8px;margin:3px 0}#ed button{border:1px solid #ccc;border-radius:99px;padding:6px 12px;margin:3px}.sel{outline:2px dashed #F7A83B!important;outline-offset:3px;touch-action:none;cursor:move}</style>
+<style id="th"></style>
+<div id="ed"></div><button id="edb">Mode Edit</button>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),panel=$('ed'),btn=$('edb');
+let data={el:{},th:{}},on=false,sel=null,key='',drag=null;
+try{data=JSON.parse(localStorage.getItem('tdw-design'))||data}catch(e){}
+const save=()=>{try{localStorage.setItem('tdw-design',JSON.stringify(data))}catch(e){}};
+const wrap=()=>$('root').firstElementChild;
+const parts=()=>{const w=wrap();return w?[...w.children].filter(c=>c.matches('#home,#about,section.box:not(#game),footer')):[]};
+const keyOf=n=>{const path=[];const tops=parts();while(n&&!tops.includes(n)){path.unshift([...n.parentElement.children].indexOf(n));n=n.parentElement}return n?[tops.indexOf(n),...path].join('.'):null};
+const find=k=>{const [s,...p]=k.split('.').map(Number);return p.reduce((n,i)=>n&&n.children[i],parts()[s])};
+const texts=n=>[...n.childNodes].filter(c=>c.nodeType===3&&c.nodeValue.trim());
+const paint=(n,o)=>{n.style.translate=(o.x||0)+'px '+(o.y||0)+'px';if(o.c)n.style.color=o.c;if(o.b)n.style.background=o.b;if(o.s)n.style.fontSize=o.s+'px';if(o.f)n.style.fontFamily="'"+o.f+"'";if(o.l!=null)n.style.letterSpacing=o.l+'em';if(o.lh)n.style.lineHeight=o.lh;if(o.w)n.style.fontWeight=o.w;if(o.i)n.style.fontStyle=o.i;if(o.a){n.style.textAlign=o.a}if(o.tt)n.style.textTransform=o.tt;if(o.k)n.style.fontKerning=o.k;n.style.display=o.h&&!on?'none':'';n.style.opacity=o.h&&on?'.25':'';if(o.t)texts(n).forEach((t,i)=>{if(o.t[i]!=null&&t.nodeValue!==o.t[i])t.nodeValue=o.t[i]})};
+const apply=()=>{Object.entries(data.el).forEach(([k,o])=>{const n=find(k);n&&paint(n,o)});const t=data.th;$('th').textContent=(t.bg?'body{background:'+t.bg+'}':'')+(t.hi?'.hi{background:'+t.hi+'}':'')+(t.main?'.main{background:'+t.main+';border-color:'+t.main+'}':'')};
+const mk=(tag,props,parent=panel)=>{const e=Object.assign(document.createElement(tag),props);parent.appendChild(e);return e};
+const field=(label,type,value,set)=>{const l=mk('label',{textContent:label});mk('input',{type,value,oninput:e=>{set(e.target.value);save();apply()}},l)};
+const show=()=>{panel.innerHTML='';panel.style.display=on?'block':'none';if(!on)return;
+ if(sel){const o=data.el[key]=data.el[key]||{};mk('b',{textContent:'Elemen terpilih (seret untuk memindah)'});
+  texts(sel).forEach((t,i)=>mk('input',{type:'text',value:t.nodeValue,oninput:e=>{o.t=o.t||[];o.t[i]=e.target.value;save();apply()}}));
+  field('Warna teks','color',o.c||'#6E56A3',v=>o.c=v);field('Warna latar','color',o.b||'#F7F1E8',v=>o.b=v);field('Ukuran huruf','range',o.s||parseInt(getComputedStyle(sel).fontSize),v=>o.s=v);panel.querySelector('[type=range]').max=96;
+  const cs=getComputedStyle(sel),up=()=>{save();apply()};
+  const list=(label,prop,opts)=>{const l=mk('label',{textContent:label}),s=mk('select',{onchange:e=>{o[prop]=e.target.value;up()}},l);opts.forEach(([v,t])=>mk('option',{value:v,textContent:t},s));s.value=o[prop]||opts[0][0];if(!o[prop])s.selectedIndex=-1};
+  const slide=(label,prop,min,max,step,now)=>{const l=mk('label',{textContent:label}),r=mk('input',{type:'range',min,max,step},l);r.value=o[prop]??now;const v=mk('span',{textContent:r.value},l);r.oninput=()=>{o[prop]=+r.value;v.textContent=r.value;up()}};
+  const same=a=>a.map(v=>[v,v]);
+  list('Nama font','f',same(['Plus Jakarta Sans','Playfair Display','Poppins','Montserrat','Space Grotesk','DM Sans','Bebas Neue','Lobster','Caveat','Cormorant Garamond','JetBrains Mono']));
+  list('Ketebalan','w',[['300','Light'],['400','Regular'],['600','Semibold'],['700','Bold'],['800','Extra Bold']]);
+  list('Gaya','i',[['normal','Tegak'],['italic','Miring']]);
+  slide('Jarak huruf (em)','l',-0.1,0.5,0.005,(parseFloat(cs.letterSpacing)||0)/parseFloat(cs.fontSize));
+  slide('Jarak baris','lh',0.8,2.5,0.05,((parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.4)/parseFloat(cs.fontSize)).toFixed(2));
+  list('Kerning otomatis','k',[['normal','Aktif'],['none','Mati']]);
+  list('Rata teks','a',[['left','Kiri'],['center','Tengah'],['right','Kanan'],['justify','Rata kanan-kiri']]);
+  list('Kapitalisasi','tt',[['none','Asli'],['uppercase','KAPITAL'],['lowercase','kecil'],['capitalize','Awal Kapital']]);
+  mk('button',{textContent:o.h?'Tampilkan':'Sembunyikan',onclick:()=>{o.h=!o.h;save();apply();show()}});
+  mk('button',{textContent:'Reset elemen',onclick:()=>{delete data.el[key];save();location.reload()}});
+ }else mk('p',{textContent:'Ketuk teks, tombol, atau kartu di halaman untuk mengeditnya.'});
+ field('Latar luar','color',data.th.bg||'#A897D8',v=>data.th.bg=v);field('Warna sorotan','color',data.th.hi||'#F7A83B',v=>data.th.hi=v);field('Warna tombol utama','color',data.th.main||'#6E56A3',v=>data.th.main=v);
+ const b=mk('button',{textContent:'Reset semua desain',onclick:()=>{if(b.dataset.ok){data={el:{},th:{}};save();location.reload()}else{b.dataset.ok=1;b.textContent='Ketuk lagi untuk yakin'}}});
+};
+const pick=n=>{sel&&sel.classList.remove('sel');sel=n;n&&n.classList.add('sel');show()};
+btn.onclick=()=>{on=!on;btn.textContent=on?'Selesai':'Mode Edit';pick(null);apply()};
+const inside=e=>on&&!e.target.closest('#ed,#edb,header')&&keyOf(e.target.closest('svg')?e.target.closest('svg').parentElement:e.target);
+document.addEventListener('click',e=>{if(!inside(e))return;e.preventDefault();e.stopPropagation();const n=e.target.closest('svg')?e.target.closest('svg').parentElement:e.target;if(n!==sel){key=keyOf(n);pick(n)}},true);
+document.addEventListener('pointerdown',e=>{if(on&&sel&&sel.contains(e.target)){const o=data.el[key]=data.el[key]||{};drag={o,x:e.clientX-(o.x||0),y:e.clientY-(o.y||0)}}});
+document.addEventListener('pointermove',e=>{if(drag){drag.o.x=e.clientX-drag.x;drag.o.y=e.clientY-drag.y;paint(sel,drag.o)}});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(drag){drag=null;save()}}));
+new MutationObserver(apply).observe($('root'),{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>
